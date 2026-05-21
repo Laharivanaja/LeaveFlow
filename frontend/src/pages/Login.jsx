@@ -1,69 +1,50 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
-
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Authentication processing error');
-      }
-
-      // Commit the login payload to state and local storage
-      login(data.user, data.token);
+      const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/auth/login`, { email, password });
+      const { token, user } = response.data;
       
-      // Smart Routing: Send the user to their specific workspace dashboard
-      if (data.user.role === 'Admin') navigate('/admin');
-      else if (data.user.role === 'Manager') navigate('/manager');
-      else navigate('/employee');
+      login(user, token);
 
+      if (user.role === 'Employee') navigate('/employee');
+      else if (user.role === 'Manager') navigate('/manager');
+      else if (user.role === 'Admin') navigate('/admin');
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      setError(err.response?.data?.error || 'Authentication clearance failure.');
     }
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f8f9fa' }}>
-      <form onSubmit={handleSubmit} style={{ background: '#fff', padding: '32px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '24px', color: '#333' }}>Sign In to LeaveFlow</h2>
+    <div style={{ fontFamily: 'sans-serif', backgroundColor: '#f3f4f6', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <form onSubmit={handleSubmit} style={{ backgroundColor: '#fff', padding: '40px', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.08)', width: '100%', maxWidth: '400px' }}>
+        <h2 style={{ textAlign: 'center', color: '#1f2937', marginTop: 0, marginBottom: '24px' }}>Sign In to LeaveFlow</h2>
         
-        {error && <div style={{ color: '#721c24', backgroundColor: '#f8d7da', padding: '10px', borderRadius: '4px', marginBottom: '16px', fontSize: '14px', border: '1px solid #f5c6cb' }}>{error}</div>}
+        {error && <div style={{ color: '#991b1b', backgroundColor: '#fee2e2', padding: '12px', borderRadius: '6px', marginBottom: '16px', fontSize: '14px', textAlign: 'center' }}>{error}</div>}
 
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#555' }}>Corporate Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required style={{ width: '100%', padding: '10px', boxSizing: 'border-box', border: '1px solid #ccc', borderRadius: '4px', fontSize: '15px' }} placeholder="name@company.com" />
+          <label style={{ display: 'block', marginBottom: '6px', color: '#4b5563', fontWeight: '500', fontSize: '14px' }}>Corporate Email</label>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@company.com" style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #d1e5e7', boxSizing: 'border-box' }} />
         </div>
 
         <div style={{ marginBottom: '24px' }}>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#555' }}>Account Password</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '10px', boxSizing: 'border-box', border: '1px solid #ccc', borderRadius: '4px', fontSize: '15px' }} placeholder="••••••••" />
+          <label style={{ display: 'block', marginBottom: '6px', color: '#4b5563', fontWeight: '500', fontSize: '14px' }}>Security Password</label>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #d1e5e7', boxSizing: 'border-box' }} />
         </div>
 
-        <button type="submit" disabled={loading} style={{ width: '100%', padding: '12px', backgroundColor: '#007bff', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '16px', fontWeight: 'bold', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
-          {loading ? 'Authenticating Profile...' : 'Login Securely'}
-        </button>
+        <button type="submit" style={{ width: '100%', padding: '12px', backgroundColor: '#4f46e5', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '16px', cursor: 'pointer' }}>Authorize Identity</button>
       </form>
     </div>
   );

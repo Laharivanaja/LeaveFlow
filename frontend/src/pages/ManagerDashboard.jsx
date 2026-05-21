@@ -12,10 +12,9 @@ const ManagerDashboard = () => {
     headers: { Authorization: `Bearer ${token}` }
   };
 
-  // Fetch all employee leave applications
   const fetchLeaves = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/leaves', config);
+      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/leaves`, config);
       setLeaves(response.data.leaves);
     } catch (err) {
       setError('Failed to fetch leave logs configuration data.');
@@ -26,14 +25,13 @@ const ManagerDashboard = () => {
     fetchLeaves();
   }, []);
 
-  // Handle Approval or Rejection status patches
   const handleStatusUpdate = async (id, currentStatus) => {
     setMessage('');
     setError('');
     try {
-      const response = await axios.put(`http://localhost:5000/api/leaves/${id}`, { status: currentStatus }, config);
+      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/leaves/${id}`, { status: currentStatus }, config);
       setMessage(`Status updated to ${currentStatus} successfully!`);
-      fetchLeaves(); // Reload array updates instantly
+      fetchLeaves();
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to update leave item status.');
     }
@@ -41,7 +39,6 @@ const ManagerDashboard = () => {
 
   return (
     <div style={{ fontFamily: 'sans-serif', backgroundColor: '#f3f4f6', minHeight: '100vh', padding: '20px' }}>
-      {/* Top Navbar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: '15px 30px', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', marginBottom: '24px' }}>
         <div>
           <h2 style={{ margin: 0, color: '#1f2937' }}>Manager Review Center</h2>

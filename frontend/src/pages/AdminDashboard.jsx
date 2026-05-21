@@ -15,10 +15,9 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchAdminData = async () => {
       try {
-        // Fetch all attendance logs and leave requests simultaneously
         const [attendanceRes, leavesRes] = await Promise.all([
-          axios.get('http://localhost:5000/api/attendance', config),
-          axios.get('http://localhost:5000/api/leaves', config)
+          axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/attendance`, config),
+          axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/leaves`, config)
         ]);
         setAttendance(attendanceRes.data.records);
         setLeaves(leavesRes.data.leaves);
@@ -29,13 +28,11 @@ const AdminDashboard = () => {
     fetchAdminData();
   }, []);
 
-  // Compute metric numbers for our summary cards
   const totalPendingLeaves = leaves.filter(l => l.status === 'Pending').length;
   const totalApprovedLeaves = leaves.filter(l => l.status === 'Approved').length;
 
   return (
     <div style={{ fontFamily: 'sans-serif', backgroundColor: '#f3f4f6', minHeight: '100vh', padding: '20px' }}>
-      {/* Top Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: '15px 30px', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', marginBottom: '24px' }}>
         <div>
           <h2 style={{ margin: 0, color: '#1f2937' }}>🛡️ Admin Control Tower</h2>
@@ -46,7 +43,6 @@ const AdminDashboard = () => {
 
       {error && <div style={{ color: '#991b1b', backgroundColor: '#fee2e2', padding: '12px', borderRadius: '4px', marginBottom: '20px' }}>{error}</div>}
 
-      {/* Summary Analytics Cards Box */}
       <div style={{ display: 'flex', gap: '20px', marginBottom: '24px' }}>
         <div style={{ flex: 1, backgroundColor: '#fff', padding: '20px', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', borderLeft: '5px solid #3b82f6' }}>
           <h4 style={{ margin: '0 0 10px 0', color: '#6b7280', textTransform: 'uppercase', fontSize: '12px' }}>Total Shift Punches</h4>
@@ -62,7 +58,6 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Global Attendance Log Monitor Grid Panel */}
       <div style={{ backgroundColor: '#fff', padding: '24px', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
         <h3 style={{ marginTop: 0, color: '#374151', borderBottom: '2px solid #f3f4f6', paddingBottom: '10px' }}>👁️ Real-Time Master Attendance Feed</h3>
         
